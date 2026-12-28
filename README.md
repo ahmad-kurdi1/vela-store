@@ -33,3 +33,8 @@ git add .
 git commit -m "feat: describe change"
 git push
 ```
+
+## Cloudinary Media & Upload
+- Endpoint: `POST /api/upload` for product images.
+- Backend environment variables: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+- Frontend URL optimization via `optimizeCloudinaryUrl` in `ProductCard.jsx` and `ProductDetailView.jsx`, plus automatic cleanup on product update/delete via `cloudinaryCleanup.js`.
