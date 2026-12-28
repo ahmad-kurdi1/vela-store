@@ -1,5 +1,6 @@
 import { useStore } from '../context/StoreContext.jsx'
 import { showToast } from '../utils/toast.js'
+import { optimizeCloudinaryUrl } from '../utils/cloudinary.js'
 
 function ProductCard({ product, onQuickView }) {
   const {
@@ -63,7 +64,12 @@ function ProductCard({ product, onQuickView }) {
           aria-label={quickViewLabel}
           onClick={() => onQuickView?.(product.id)}
         >
-          <img src={product.image} alt={text.alt} width="800" height="800" />
+          <img
+            src={optimizeCloudinaryUrl(product.image, { width: 500 })}
+            alt={text.alt}
+            width="500"
+            height="500"
+          />
           <span className="product-media-hint">{t('catalog.quickView')}</span>
         </button>
         <span className="product-tag">{text.category}</span>

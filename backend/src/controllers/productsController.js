@@ -2,6 +2,7 @@ import { Product } from '../models/Product.js';
 import { Order } from '../models/Order.js';
 import { httpError } from '../utils/http.js';
 import { escapeRegex, hasOwn, isObjectIdHex, isPlainObject } from '../utils/validation.js';
+import { deleteCloudinaryImageByUrl } from '../utils/cloudinaryCleanup.js';
 
 const LANGUAGES = ['en', 'ar', 'fr'];
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -358,6 +359,8 @@ export async function createProduct(req, res) {
 
 export async function updateProduct(req, res) {
   const product = await findProductOrThrow(req.params.id);
+  const prevImage = product.image;
+
   const payload = buildProductPayload(req.body, true, product);
   if (payload.slug && payload.slug !== product.slug) {
     throw invalidProduct('Product ID cannot be changed.');
@@ -368,11 +371,29 @@ export async function updateProduct(req, res) {
   }
   product.set(payload);
   await product.save();
+
+  // Safe Cloudinary cleanup: remove old image if it changed
+  if (prevImage && prevImage !== payload.image) {
+    try {
+      const { deleted, reason } = await deleteCloudinaryImageByUrl(prevImage);
+      if (!deleted) {
+        console.warn(`cloudinaryCleanup: old product image not deleted, reason=${reason}`, { prevImage });
+      }
+    } catch (error) {
+      console.warn('cloudinaryCleanup: old product image delete failed', {
+        prevImage,
+        error: error.message
+      });
+    }
+  }
+
   res.json(product);
 }
 
 export async function deleteProduct(req, res) {
   const product = await findProductOrThrow(req.params.id);
+  const prevImage = product.image;
+
   const total = await Product.countDocuments();
   if (total <= 1) {
     throw httpError(409, 'LAST_PRODUCT', 'Keep at least one product in the catalog.');
@@ -384,5 +405,21 @@ export async function deleteProduct(req, res) {
     throw httpError(409, 'PRODUCT_IN_USE', 'This product appears in existing orders and cannot be deleted.');
   }
   await product.deleteOne();
-  res.json({ deleted: true, id: product.slug, product });
+
+  // Safe Cloudinary cleanup: remove the deleted product's image
+  if (prevImage) {
+    try {
+      const { deleted, reason } = await deleteCloudinaryImageByUrl(prevImage);
+      if (!deleted) {
+        console.warn(`cloudinaryCleanup: deleted product image not removed from Cloudinary, reason=${reason}`, { prevImage });
+      }
+    } catch (error) {
+      console.warn('cloudinaryCleanup: deleted product image delete failed', {
+        prevImage,
+        error: error.message
+      });
+    }
+  }
+
+  res.json({ deleted: true, id: product.slug });
 }

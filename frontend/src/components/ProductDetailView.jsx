@@ -1,5 +1,6 @@
 import { useStore } from '../context/StoreContext.jsx'
 import { showToast } from '../utils/toast.js'
+import { optimizeCloudinaryUrl } from '../utils/cloudinary.js'
 
 function ProductDetailView({ productId }) {
   const {
@@ -109,10 +110,10 @@ function ProductDetailView({ productId }) {
           <div className="product-gallery">
             <div className="product-gallery-panel">
               <img
-                src={product.image}
+                src={optimizeCloudinaryUrl(product.image, { width: 1000 })}
                 alt={text.alt || text.name}
-                width={900}
-                height={900}
+                width={1000}
+                height={1000}
               />
               {product.badge ? (
                 <span className="product-badge">{product.badge}</span>
