@@ -10,6 +10,7 @@ import {
 import { useStore } from '../context/StoreContext.jsx'
 import { PRODUCT_CATEGORIES, PRODUCT_LANGUAGES } from '../data/products.js'
 import { showToast } from '../utils/toast.js'
+import ProductImageField from './ProductImageField.jsx'
 
 const EMPTY_NEW_PRODUCT = {
   id: '',
@@ -470,16 +471,6 @@ function AdminView({ onLogout, onRelogin }) {
 
   const getOrderStatusLabel = (status) => t(ORDER_STATUS_KEYS[status] || ORDER_STATUS_KEYS.pending)
 
-  const previewImage = newProduct.image.trim()
-  const previewState = !previewImage
-    ? 'empty'
-    : (isValidImage(previewImage) ? 'ready' : 'error')
-  const previewText = previewState === 'ready'
-    ? previewImage
-    : (previewState === 'error'
-      ? t('admin.imagePreviewInvalid')
-      : t('admin.imagePreviewEmpty'))
-
   const renderProductCard = (product) => {
     const draft = drafts[product.id] || productToDraft(product, language)
     const displayName = draft.title || localizedValue(product.names, language) || product.id
@@ -607,18 +598,15 @@ function AdminView({ onLogout, onRelogin }) {
             />
             <p className="admin-hint">{t('admin.stockHint')}</p>
           </div>
-          <div className="admin-field admin-field-wide">
-            <label htmlFor={`product-${product.id}-image`}>{t('admin.imageLabel')}</label>
-            <input
-              id={`product-${product.id}-image`}
-              name="image"
-              type="text"
-              maxLength="500"
-              placeholder={t('admin.imagePlaceholder')}
-              value={draft.image}
-              onChange={(event) => updateDraft(product.id, 'image', event.target.value)}
-            />
-          </div>
+          <ProductImageField
+            inputId={`product-${product.id}-image`}
+            fileInputId={`product-${product.id}-image-file`}
+            previewId={`product-${product.id}-image-preview`}
+            value={draft.image}
+            onImageChange={(nextValue) => updateDraft(product.id, 'image', nextValue)}
+            t={t}
+            disabled={isSaving || isDeleting}
+          />
           <div className="admin-field">
             <label htmlFor={`product-${product.id}-sizes`}>{t('admin.sizesLabel')}</label>
             <input
@@ -1056,33 +1044,18 @@ function AdminView({ onLogout, onRelogin }) {
                   />
                   <p className="admin-hint">{t('admin.stockHint')}</p>
                 </div>
-                <div className="admin-field admin-field-wide">
-                  <label htmlFor="newProductImage">{t('admin.imageLabel')}</label>
-                  <input
-                    id="newProductImage"
-                    name="image"
-                    type="text"
-                    maxLength="500"
-                    placeholder={t('admin.imagePlaceholder')}
-                    value={newProduct.image}
-                    onChange={(event) => {
-                      setNewProduct((current) => ({ ...current, image: event.target.value }))
-                      setNewProductError('')
-                    }}
-                  />
-                  <span className="admin-preview-label">{t('admin.imagePreviewLabel')}</span>
-                  <div
-                    className="admin-image-preview"
-                    id="newProductImagePreview"
-                    data-state={previewState}
-                    aria-live="polite"
-                  >
-                    {previewState === 'ready' ? (
-                      <img src={previewImage} alt={t('admin.imagePreviewAlt')} width="64" height="64" />
-                    ) : null}
-                    <span className="admin-image-preview-text">{previewText}</span>
-                  </div>
-                </div>
+                <ProductImageField
+                  inputId="newProductImage"
+                  fileInputId="newProductImageFile"
+                  previewId="newProductImagePreview"
+                  value={newProduct.image}
+                  onImageChange={(nextValue) => {
+                    setNewProduct((current) => ({ ...current, image: nextValue }))
+                    setNewProductError('')
+                  }}
+                  t={t}
+                  disabled={isCreating}
+                />
                 <div className="admin-field admin-field-wide">
                   <label htmlFor="newProductDescription">{t('admin.descriptionLabel', { language: language.toUpperCase() })}</label>
                   <textarea

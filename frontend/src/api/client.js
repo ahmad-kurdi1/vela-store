@@ -122,8 +122,13 @@ async function request(path, options = {}) {
   }
   const init = { method, headers, signal }
   if (body !== undefined) {
-    headers['Content-Type'] = 'application/json'
-    init.body = JSON.stringify(body)
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+    if (isFormData) {
+      init.body = body
+    } else {
+      headers['Content-Type'] = 'application/json'
+      init.body = JSON.stringify(body)
+    }
   }
 
   let response
@@ -519,6 +524,24 @@ export async function updateProduct(id, payload) {
 
 export async function deleteProduct(id) {
   return request(`/products/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export async function uploadProductImage(file) {
+  const formData = new FormData()
+  formData.append('image', file)
+  const data = await request('/upload', { method: 'POST', body: formData })
+  const url = data && typeof data === 'object' && typeof data.url === 'string'
+    ? data.url.trim()
+    : ''
+  if (!url) {
+    throw new ApiError('The store returned an unexpected upload response.', {
+      code: 'INVALID_RESPONSE',
+    })
+  }
+  return {
+    url,
+    publicId: data && typeof data.publicId === 'string' ? data.publicId : '',
+  }
 }
 
 function extractOrderList(data) {

@@ -4575,6 +4575,59 @@ body.size-guide-open .size-guide-modal {
   font-variant-numeric: tabular-nums;
 }
 
+.admin-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.admin-file-label {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.admin-file-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.admin-file-input::file-selector-button {
+  margin-inline-end: 0.6rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.admin-file-input:hover:not(:disabled)::file-selector-button {
+  border-color: var(--accent);
+}
+
+.admin-file-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-upload-btn {
+  margin-inline-start: auto;
+}
+
 .admin-preview-label {
   color: var(--text-muted);
   font-size: 0.74rem;

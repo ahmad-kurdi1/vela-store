@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/env.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
@@ -11,6 +11,7 @@ import { requestLogger } from './middleware/requestLogger.js';
 import authRouter from './routes/auth.js';
 import productsRouter from './routes/products.js';
 import ordersRouter from './routes/orders.js';
+import uploadRouter from './routes/upload.js';
 import { logError, logInfo, logWarn } from './utils/logger.js';
 
 const DEFAULT_PORT = 4000;
@@ -37,7 +38,8 @@ app.get('/', (req, res) => {
       health: '/api/health',
       login: '/api/auth/login',
       products: '/api/products',
-      orders: '/api/orders'
+      orders: '/api/orders',
+      upload: '/api/upload'
     }
   });
 });
@@ -53,6 +55,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/upload', uploadRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found.', code: 'NOT_FOUND' });
